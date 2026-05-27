@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <script>
+    // إيقاف سجلات Workbox الكثيفة التي تسبب تجميد المتصفح عند فتح F12
+    window.__WB_DISABLE_DEV_LOGS = true;
+  </script>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />
+  <link rel="apple-touch-icon" href="/icon-192x192.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta http-equiv="Content-Security-Policy" content="
+      default-src 'self' blob: data:; 
+      script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://ffmpegassets.rvlb.org https://static.cloudflareinsights.com; 
+      script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://ffmpegassets.rvlb.org https://static.cloudflareinsights.com;
+      worker-src 'self' blob:; 
+      style-src 'self' 'unsafe-inline'; 
+      connect-src 'self' blob: data: https://api.rvlb.org https://ffmpegassets.rvlb.org https://api.cobalt.tools https://lab.rvlb.org https://api.exchangerate-api.com https://nominatim.openstreetmap.org https://www.tikwm.com https://*.tikwm.com https://api.open-meteo.com http://localhost:* ws://localhost:* wss://localhost:* https://analytics-engine.asodasodasod01.workers.dev https://cloudflareinsights.com https://static.cloudflareinsights.com; 
+      media-src 'self' blob:; 
+      img-src 'self' data: blob:; 
+      object-src 'none'; 
+      base-uri 'none';
+    ">
+
+  <title>ريفو لاب - مكتبة الأدوات التقنية | Revo Lab</title>
+  <meta name="keywords" content="ريفو لاب, Revo Lab, أدوات تقنية" />
+  <meta name="description" content="اكتشف أدوات ريفو لاب المطورة بواسطة Alison لتسهيل عملك على الهاتف والحاسوب." />
+  <meta name="author" content="rvlb lab" />
+
+  <meta property="og:title" content="rvlb lab" />
+  <meta property="og:description" content="Advanced Cybersecurity Tools Dashboard" />
+  <meta property="og:type" content="website" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Oyn OS",
+      "operatingSystem": "Web, Windows, Android, iOS",
+      "applicationCategory": "UtilitiesApplication",
+      "description": "نظام أدوات متكامل لتسهيل العمل اليومي على الهاتف والحاسوب، تم تطويره بواسطة Alison في مختبر ريفو لاب.",
+      "author": {
+        "@type": "Person",
+        "name": "Alison",
+        "url": "https://lab.rvlb.org"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Revo Lab",
+        "logo": "https://lab.rvlb.org/logo.png" 
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/pages/index/IndexCore.tsx"></script>
+
+  <script>
+    (function () {
+      // رابط الوركر الخاص بك
+      const WORKER_URL = "https://analytics-engine.asodasodasod01.workers.dev/api/track";
+
+      // 1. دالة لقراءة الكوكيز
+      function getCookie(name) {
+        let match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+        return match ? match[2] : null;
+      }
+
+      // 2. دالة لإنشاء الكوكيز
+      function setCookie(name, value, days) {
+        let d = new Date();
+        d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+        // SameSite=Lax يضمن أمان الكوكيز وتوافقه مع المتصفحات الحديثة
+        document.cookie = name + "=" + value + ";path=/;expires=" + d.toUTCString() + ";SameSite=Lax";
+      }
+
+      // استخراج البصمة من الكوكيز بدلاً من localStorage
+      let visitorId = getCookie("rvlb_analytics_id");
+
+      function sendEvent(eventType, toolName = "") {
+        // تم تعطيل التتبع وإخفاء رسائل الكونسول
+        return;
+
+        const payload = {
+          event: eventType,
+          visitorId: visitorId,
+          referrer: document.referrer
+        };
+        if (toolName) payload.toolName = toolName;
+
+        fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(res => res.json())
+          .then(data => {
+            // إذا أعطانا السيرفر بصمة جديدة، نحفظها في الكوكيز لمدة سنة كاملة (365 يوم)
+            if (data.visitorId && data.visitorId !== visitorId) {
+              visitorId = data.visitorId;
+              setCookie("rvlb_analytics_id", visitorId, 365);
+            }
+          })
+          .catch(err => { /* console.log("Analytics active") */ });
+      }
+
+      sendEvent("pageview");
+
+      setInterval(() => {
+        sendEvent("ping");
+      }, 10000);
+
+      document.addEventListener('click', function (e) {
+        const clickedTool = e.target.closest('.tool-item');
+        if (clickedTool) {
+          const toolName = clickedTool.innerText || "أداة غير معروفة";
+          sendEvent("click", toolName.trim());
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

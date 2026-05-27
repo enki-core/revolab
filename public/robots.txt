@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+# امنع المحركات من الدخول لملفات البرمجة الخاصة بالمكتبات لو كانت ظاهرة
+Disallow: /node_modules/
+Disallow: /private/
+# هذا السطر هو "الصاروخ" الذي سيوصل جوجل لكل أدواتك
+Sitemap: https://lab.rvlb.org/sitemap.xml
